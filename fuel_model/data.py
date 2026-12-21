@@ -1,4 +1,6 @@
 """Loading the data and turning it into model inputs."""
+import hashlib
+
 import pandas as pd
 
 from .config import DATA_DIR, FEATURES, FRED_FILE, INPUT
@@ -41,3 +43,14 @@ def build_features(fuel, f):
     X[FEATURES[0]] = inp.shift(1)
     X[FEATURES[1]] = inp.shift(2)
     return X, inp
+
+
+def data_fingerprint(data_dir=DATA_DIR):
+    """A short code that changes whenever any input file changes, so every run shows exactly which data it used."""
+    files = [data_dir / "fuel_data.csv", data_dir / "epra_pump_prices_all_towns.csv"]
+    files += [data_dir / "fred" / f"{n}.csv" for n in FRED_FILE.values()] + [data_dir / "fred" / "DCOILBRENTEU.csv"]
+    h = hashlib.sha256()
+    for p in files:
+        if p.exists():
+            h.update(p.read_bytes())
+    return h.hexdigest()[:12]

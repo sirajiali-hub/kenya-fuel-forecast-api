@@ -1,5 +1,4 @@
 """Model versioning with MLflow: every training run records its data, settings, scores, forecast and model."""
-import hashlib
 import os
 
 import joblib
@@ -7,24 +6,13 @@ import mlflow
 import pandas as pd
 
 from .config import DATA_DIR, FRED_FILE, FUELS, INPUT, THRESHOLDS, TRAIN_START
-from .data import load_fuel_data, load_town_prices, nairobi_prices
+from .data import data_fingerprint, load_fuel_data, load_town_prices, nairobi_prices
 from .evaluate import score
 from .predict import forecast_path
 from .train import train
 
 TRACKING_URI = os.environ.get("MLFLOW_TRACKING_URI", "sqlite:///mlflow.db")
 EXPERIMENT = "kenya-fuel-forecast"
-
-
-def data_fingerprint(data_dir=DATA_DIR):
-    """A short code that changes whenever any input file changes, so every run shows exactly which data it used."""
-    files = [data_dir / "fuel_data.csv", data_dir / "epra_pump_prices_all_towns.csv"]
-    files += [data_dir / "fred" / f"{n}.csv" for n in FRED_FILE.values()] + [data_dir / "fred" / "DCOILBRENTEU.csv"]
-    h = hashlib.sha256()
-    for p in files:
-        if p.exists():
-            h.update(p.read_bytes())
-    return h.hexdigest()[:12]
 
 
 def train_and_log(data_dir=DATA_DIR, backtest_end="2024-12", sealed_end=None):

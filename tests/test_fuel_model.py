@@ -56,6 +56,6 @@ def test_backtest_beats_no_change_for_diesel(fuel):
 
 
 def test_fingerprint_is_stable():
-    from fuel_model.tracking import data_fingerprint
+    from fuel_model.data import data_fingerprint
     assert data_fingerprint() == data_fingerprint()
     assert len(data_fingerprint()) == 12

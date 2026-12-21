@@ -12,9 +12,8 @@ from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel
 
 from fuel_model.config import FUELS
-from fuel_model.data import load_fuel_data
+from fuel_model.data import data_fingerprint, load_fuel_data
 from fuel_model.predict import next_cycle_forecast
-from fuel_model.tracking import data_fingerprint
 
 Fuel = Literal["diesel", "petrol", "kerosene"]
 STATE = {}

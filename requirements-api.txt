@@ -1,0 +1,7 @@
+# Only what the web service needs (no MLflow, no pytest), so the Docker image stays small
+pandas==3.0.5
+numpy==2.4.6
+scikit-learn==1.9.1
+joblib==1.6.0
+fastapi==0.168.4
+uvicorn==0.54.0

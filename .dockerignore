@@ -1,0 +1,11 @@
+# Files Docker leaves out of the image
+.git
+__pycache__/
+.pytest_cache/
+mlflow.db
+mlruns/
+artifacts/
+tests/
+scripts/
+*.md
+*.zip

@@ -25,3 +25,10 @@ Open http://127.0.0.1:5000 to compare runs: data fingerprint, hold line, backtes
 python -m uvicorn api.main:app --reload
 ```
 Open http://127.0.0.1:8000/docs to try every endpoint. Example: http://127.0.0.1:8000/forecast/diesel?months_ahead=1 returns the next EPRA cycle for diesel in Nairobi as JSON.
+
+## Stage 4: run it in Docker
+```bash
+docker build -t kenya-fuel-forecast-api .
+docker run -d --name fuel-api -p 8080:8080 kenya-fuel-forecast-api
+```
+Open http://127.0.0.1:8080/docs. Stop it with `docker stop fuel-api`.
