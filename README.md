@@ -12,3 +12,10 @@ python -c "from fuel_model.predict import next_cycle_forecast; print(next_cycle_
 ```
 
 Data: EPRA, FRED, KNBS. Built by Siraj Barre Ali.
+
+## Stage 2: track every training run (MLflow)
+```bash
+python scripts/train_and_log.py
+python -m mlflow ui --backend-store-uri sqlite:///mlflow.db
+```
+Open http://127.0.0.1:5000 to compare runs: data fingerprint, hold line, backtest and sealed test scores, forecast and saved model.

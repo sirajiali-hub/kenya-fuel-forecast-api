@@ -46,3 +46,16 @@ def test_forecast_shape_and_sense():
     assert set(fc["fuel"]) == set(FUELS)
     assert len(fc) == 9                                   # 3 fuels x 3 months
     assert fc["forecast"].between(100, 400).all()         # KSh per litre, sensible range
+
+
+def test_backtest_beats_no_change_for_diesel(fuel):
+    """The published result: diesel beats the no change guess in the 2015 to 2024 backtest."""
+    from fuel_model.evaluate import score
+    s = score(fuel, "diesel", 2015, "2024-12")
+    assert s["model_miss_pct"] < s["naive_miss_pct"]
+
+
+def test_fingerprint_is_stable():
+    from fuel_model.tracking import data_fingerprint
+    assert data_fingerprint() == data_fingerprint()
+    assert len(data_fingerprint()) == 12
