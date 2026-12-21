@@ -4,3 +4,6 @@ scikit-learn
 joblib
 mlflow
 pytest
+fastapi
+uvicorn
+httpx

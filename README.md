@@ -19,3 +19,9 @@ python scripts/train_and_log.py
 python -m mlflow ui --backend-store-uri sqlite:///mlflow.db
 ```
 Open http://127.0.0.1:5000 to compare runs: data fingerprint, hold line, backtest and sealed test scores, forecast and saved model.
+
+## Stage 3: the forecast as a web API (FastAPI)
+```bash
+python -m uvicorn api.main:app --reload
+```
+Open http://127.0.0.1:8000/docs to try every endpoint. Example: http://127.0.0.1:8000/forecast/diesel?months_ahead=1 returns the next EPRA cycle for diesel in Nairobi as JSON.
