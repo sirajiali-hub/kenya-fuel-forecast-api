@@ -1,3 +1,12 @@
+---
+title: Kenya Fuel Forecast API
+colorFrom: green
+colorTo: blue
+sdk: docker
+app_port: 8080
+pinned: false
+---
+
 # Kenya Fuel Price Forecast API
 
 The Kenya fuel price forecast, rebuilt as a production machine learning service step by step.
