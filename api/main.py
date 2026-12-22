@@ -3,6 +3,7 @@
 Run from the project folder:  python -m uvicorn api.main:app --reload
 Then open http://127.0.0.1:8000/docs
 """
+import json
 import logging
 import time
 from contextlib import asynccontextmanager
@@ -160,7 +161,16 @@ def model_info():
     """What produced the forecast: data version, inputs and hold lines."""
     resp = STATE["response"]
     nxt = [r for r in resp.forecasts if r.months_ahead == 1]
-    return {"model": "Two lag linear regression on monthly % changes, with a learned hold rule",
+    registry = Path(__file__).resolve().parents[1] / "data" / "model_registry.json"
+    approved = None
+    if registry.exists():
+        last = json.loads(registry.read_text())["runs"][-1]
+        approved = {"approved_at": last["approved_at"], "data_fingerprint": last["data_fingerprint"],
+                    "beats_no_change_on_sealed_test": last["beats_no_change_on_sealed_test"],
+                    "sealed_test_miss_pct": {f: {"model": v["sealed"]["model_miss_pct"], "no_change": v["sealed"]["naive_miss_pct"]}
+                                             for f, v in last["scores"].items()}}
+    return {"last_approved_run": approved,
+            "model": "Two lag linear regression on monthly % changes, with a learned hold rule",
             "inputs": {"diesel": "Brent crude in KSh per litre", "petrol": "US Gulf gasoline in KSh per litre",
                        "kerosene": "US Gulf jet fuel in KSh per litre"},
             "hold_threshold_pct": {r.fuel: r.hold_threshold_pct for r in nxt},

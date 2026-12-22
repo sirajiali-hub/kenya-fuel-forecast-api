@@ -1,0 +1,79 @@
+{
+ "runs": [
+  {
+   "approved_at": "2026-12-22 07:24 UTC",
+   "data_fingerprint": "230f66d44ff8",
+   "last_data_month": "2026-12",
+   "target_cycle": "2027-01",
+   "scores": {
+    "diesel": {
+     "backtest": {
+      "months": 113,
+      "model_miss_pct": 2.369,
+      "naive_miss_pct": 3.051,
+      "better_than_naive_pct": 22.4
+     },
+     "sealed": {
+      "months": 24,
+      "model_miss_pct": 2.021,
+      "naive_miss_pct": 2.516,
+      "better_than_naive_pct": 19.7
+     }
+    },
+    "petrol": {
+     "backtest": {
+      "months": 115,
+      "model_miss_pct": 2.141,
+      "naive_miss_pct": 2.673,
+      "better_than_naive_pct": 19.9
+     },
+     "sealed": {
+      "months": 24,
+      "model_miss_pct": 1.241,
+      "naive_miss_pct": 1.62,
+      "better_than_naive_pct": 23.4
+     }
+    },
+    "kerosene": {
+     "backtest": {
+      "months": 112,
+      "model_miss_pct": 3.928,
+      "naive_miss_pct": 4.406,
+      "better_than_naive_pct": 10.9
+     },
+     "sealed": {
+      "months": 24,
+      "model_miss_pct": 2.84,
+      "naive_miss_pct": 2.698,
+      "better_than_naive_pct": -5.3
+     }
+    }
+   },
+   "beats_no_change_on_sealed_test": {
+    "diesel": true,
+    "petrol": true,
+    "kerosene": false
+   },
+   "next_cycle": {
+    "diesel": {
+     "forecast": 224.76,
+     "low": 217.13,
+     "high": 236.22,
+     "hold_threshold_pct": 4.75
+    },
+    "petrol": {
+     "forecast": 223.96,
+     "low": 218.07,
+     "high": 231.14,
+     "hold_threshold_pct": 5.0
+    },
+    "kerosene": {
+     "forecast": 181.29,
+     "low": 170.89,
+     "high": 194.49,
+     "hold_threshold_pct": 5.5
+    }
+   }
+  }
+ ]
+}

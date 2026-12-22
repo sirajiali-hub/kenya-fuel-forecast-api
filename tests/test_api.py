@@ -47,3 +47,9 @@ def test_decision_matches_the_price(client):
             assert f["forecast"] == f["last_price"]
         elif f["decision"] == "cut":
             assert f["forecast"] < f["last_price"]
+
+
+def test_model_info_reports_the_approved_run(client):
+    info = client.get("/model-info").json()
+    run = info["last_approved_run"]
+    assert run is not None and set(run["beats_no_change_on_sealed_test"]) == {"diesel", "petrol", "kerosene"}

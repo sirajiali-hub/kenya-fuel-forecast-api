@@ -49,3 +49,6 @@ The service saves each published forecast with the data fingerprint that produce
 * Calls per address: /usage
 
 The database address is a secret kept in the DATABASE_URL setting on Render, never in the code.
+
+## Stage 7: monthly retraining with safety checks
+On the 15th of every month GitHub Actions downloads new data, checks it, scores the model and records the approved run in data/model_registry.json. Bad data or a worse backtest stops the update and nothing is saved. Render then rebuilds the service with the new forecast. /model-info shows the last approved run, including whether each fuel beats the no change guess.
