@@ -25,7 +25,6 @@
 
 Each cycle counts once, using the first forecast published for it, so a later update can never improve the record after the fact.
 
-## My answers (write them in your own words)
-1. Why does health use the first forecast published for each cycle, and not the latest?
-2. Why does health wait for three scored cycles before saying ok or alert?
-3. Why is "two actual prices in a row outside the range" a warning, even if the average miss still looks fine?
+1- Why the first forecast, not the latest? The first forecast is the one made before anyone knew the answer, so it's the real test. Later updates, like the one made after December's data arrived, can only get closer to what EPRA will do. If health used the latest forecast, you could keep updating until the record looked good, which is cheating, even without meaning to. Counting the first one keeps the record honest: it's what a person reading your forecast on 19 December would have relied on.
+2- Why wait for three cycles? One or two months can be luck, good or bad. EPRA can make a one-off political decision, like holding prices before a budget, which no model could predict. Judging the model on one miss would mean raising false alarms; judging it on one hit would mean false confidence. Three is the minimum to start seeing a pattern rather than noise, and the 6-cycle window then keeps the judgement based on recent behaviour.
+3- Why is "two outside the range in a row" a warning? The range is the model's own statement of how uncertain it is. If reality falls outside it twice in a row, the model is overconfident: its idea of what's possible no longer matches the real world. That often means something has changed, for example a new EPRA policy, a tax change, or the shilling behaving differently. The average miss can still look fine for a while, because older good months hide the new problem. This check catches the change early, before the average catches up.
