@@ -20,7 +20,6 @@
 
 If EPRA blocks the GitHub server, update on the laptop instead: `python scripts/monthly_update.py`, then commit and push.
 
-## My answers (write them in your own words)
-1. Why does the workflow run the tests before downloading anything, and again after?
-2. Why is a worse 2015 to 2024 backtest a sign that something broke, rather than a normal result of new data?
-3. Kerosene does not beat the no change guess on the sealed test. Why record that in the registry instead of hiding it?
+1- Why test before and after? Before checks that the code works. If the code is already broken, downloading and retraining is pointless, and any failure would be confusing: was it the data or the code? After checks that the code still works with the new data. A new month can expose a problem the old data never showed, such as a missing value that breaks a calculation. Only if both pass does anything get saved and go live.
+2- Why does a worse 2015 to 2024 backtest mean something broke? The backtest only uses months from 2015 to 2024, and those are history. A new month in 2027 adds nothing to that window, so the score should stay the same every run. If it suddenly gets worse, something changed the past: a download overwrote old prices with wrong ones, a file got corrupted, or a code change altered the model. Treating it as normal would let broken data quietly into the live service.
+3- Why record kerosene's weakness? Because it's the truth, and hiding it would make every other number less trustworthy. The registry is the honest record that anyone can check: a recruiter, Zainabu, the CBK economist. Showing "diesel and petrol beat no change, kerosene doesn't yet" proves the testing is real and not cherry-picked. It's also useful: it tells you exactly what to improve next, and Stage 8 will keep watching it every month.
