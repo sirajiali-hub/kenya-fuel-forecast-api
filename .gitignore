@@ -4,3 +4,4 @@ __pycache__/
 artifacts/
 mlruns/
 mlflow.db
+api/forecast_cache.json

@@ -4,6 +4,7 @@ Run from the project folder:  python -m uvicorn api.main:app --reload
 Then open http://127.0.0.1:8000/docs
 """
 from contextlib import asynccontextmanager
+from pathlib import Path
 from datetime import datetime, timezone
 from typing import Literal
 
@@ -71,9 +72,21 @@ def compute():
         computed_at=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), forecasts=rows)
 
 
+CACHE = Path(__file__).with_name("forecast_cache.json")
+
+
+def load_or_compute():
+    """Use the forecast saved when the Docker image was built; work it out only if no saved copy exists.
+    On small free servers this makes start up take a second instead of minutes."""
+    if CACHE.exists():
+        STATE["response"] = ForecastResponse.model_validate_json(CACHE.read_text())
+    else:
+        compute()
+
+
 @asynccontextmanager
 async def lifespan(app):
-    compute()
+    load_or_compute()
     yield
 
 

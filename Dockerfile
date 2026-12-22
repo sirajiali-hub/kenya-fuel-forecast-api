@@ -15,6 +15,9 @@ COPY fuel_model/ fuel_model/
 COPY api/ api/
 COPY data/ data/
 
+# Work out the forecast now, while building, so the service starts in a second
+RUN python -m api.precompute
+
 # Run as a normal user, not root (safer)
 RUN useradd --create-home appuser
 USER appuser
