@@ -3,21 +3,26 @@
 Run from the project folder:  python -m uvicorn api.main:app --reload
 Then open http://127.0.0.1:8000/docs
 """
+import logging
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from datetime import datetime, timezone
 from typing import Literal
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
+from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
+from api import db
 from fuel_model.config import FUELS
 from fuel_model.data import data_fingerprint, load_fuel_data
 from fuel_model.predict import next_cycle_forecast
 
 Fuel = Literal["diesel", "petrol", "kerosene"]
 STATE = {}
+log = logging.getLogger("uvicorn.error")
 
 
 class ForecastRow(BaseModel):
@@ -87,6 +92,11 @@ def load_or_compute():
 @asynccontextmanager
 async def lifespan(app):
     load_or_compute()
+    try:
+        added = db.log_forecasts(STATE["response"])
+        log.info("Database: %s", "not set, logging off" if db.engine() is None else f"{added} new forecast rows saved")
+    except Exception as e:  # the API must work even if the database is down
+        log.warning("Database not reachable at start up: %s", e)
     yield
 
 
@@ -99,11 +109,25 @@ app = FastAPI(
 )
 
 
+@app.middleware("http")
+async def log_every_request(request: Request, call_next):
+    """Time each call and save it to the database. A database problem never breaks the answer."""
+    start = time.perf_counter()
+    response = await call_next(request)
+    ms = (time.perf_counter() - start) * 1000
+    try:
+        await run_in_threadpool(db.log_request, request.method, request.url.path,
+                                request.url.query, response.status_code, ms)
+    except Exception as e:
+        log.warning("Request not logged: %s", e)
+    return response
+
+
 @app.get("/")
 def home():
     """Short description and where to go next."""
     return {"message": "Kenya fuel price forecast API. See /docs for every endpoint.",
-            "endpoints": ["/health", "/forecast", "/forecast/{fuel}", "/model-info"]}
+            "endpoints": ["/health", "/forecast", "/forecast/{fuel}", "/model-info", "/history", "/usage"]}
 
 
 @app.get("/health")
@@ -142,3 +166,21 @@ def model_info():
             "hold_threshold_pct": {r.fuel: r.hold_threshold_pct for r in nxt},
             "data_fingerprint": resp.data_fingerprint, "last_data_month": resp.last_data_month,
             "computed_at": resp.computed_at, "fuels": FUELS}
+
+
+@app.get("/history")
+def forecast_history(fuel: Fuel | None = None, limit: int = Query(50, ge=1, le=500)):
+    """Every forecast this service has published, newest first. This is the record Stage 8 scores against EPRA."""
+    rows = db.history(fuel, limit)
+    if rows is None:
+        raise HTTPException(503, "History needs the database (DATABASE_URL is not set)")
+    return {"count": len(rows), "forecasts": rows}
+
+
+@app.get("/usage")
+def usage():
+    """How many times each address has been called."""
+    stats = db.usage()
+    if stats is None:
+        raise HTTPException(503, "Usage needs the database (DATABASE_URL is not set)")
+    return stats

@@ -42,3 +42,10 @@ Try it:
 * Interactive docs: https://kenya-fuel-forecast-api.onrender.com/docs
 
 The forecast is worked out once while the image is built, so the service starts in seconds. On the free tier it sleeps after 15 idle minutes, so the first visit can take about a minute.
+
+## Stage 6: every forecast and request is logged (Neon Postgres)
+The service saves each published forecast with the data fingerprint that produced it, and logs every call with no personal data.
+* Published forecasts: /history (add ?fuel=diesel for one fuel)
+* Calls per address: /usage
+
+The database address is a secret kept in the DATABASE_URL setting on Render, never in the code.

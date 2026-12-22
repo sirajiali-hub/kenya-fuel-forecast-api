@@ -5,3 +5,5 @@ artifacts/
 mlruns/
 mlflow.db
 api/forecast_cache.json
+.env
+*.db

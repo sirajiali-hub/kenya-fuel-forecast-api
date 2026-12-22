@@ -52,5 +52,5 @@ def data_fingerprint(data_dir=DATA_DIR):
     h = hashlib.sha256()
     for p in files:
         if p.exists():
-            h.update(p.read_bytes())
+            h.update(p.read_bytes().replace(b"\r\n", b"\n"))  # same code on Windows and Linux
     return h.hexdigest()[:12]
