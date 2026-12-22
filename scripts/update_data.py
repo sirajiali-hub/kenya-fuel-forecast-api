@@ -50,9 +50,10 @@ def fetch(url, timeout=30, tries=2):
 def fred_download(name):
     """Daily prices for one FRED series: the official API when a key is set, else the CSV link."""
     key = os.environ.get("FRED_API_KEY", "").strip()
+    print(f"FRED {name}: {'official API (key found)' if key else 'CSV link (no FRED_API_KEY set)'}")
     if key:
         q = urllib.parse.urlencode({"series_id": name, "api_key": key, "file_type": "json"})
-        obs = json.loads(fetch(f"https://api.stlouisfed.org/fred/series/observations?{q}"))["observations"]
+        obs = json.loads(fetch(f"https://api.stlouisfed.org/fred/series/observations?{q}", timeout=60))["observations"]
         new = pd.DataFrame(obs)[["date", "value"]]
     else:
         new = pd.read_csv(io.BytesIO(fetch(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={name}")), na_values=".")
