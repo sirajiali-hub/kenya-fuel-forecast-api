@@ -50,6 +50,14 @@ def test_decision_matches_the_price(client):
 
 
 def test_model_info_reports_the_approved_run(client):
+    from pathlib import Path
+    if not (Path(__file__).resolve().parents[1] / "data" / "model_registry.json").exists():
+        pytest.skip("no approved run yet: run python scripts/monthly_update.py --no-download")
     info = client.get("/model-info").json()
     run = info["last_approved_run"]
     assert run is not None and set(run["beats_no_change_on_sealed_test"]) == {"diesel", "petrol", "kerosene"}
+
+
+def test_scorecard_endpoint_answers(client):
+    r = client.get("/scorecard")
+    assert r.status_code == 200 and "scored" in r.json()

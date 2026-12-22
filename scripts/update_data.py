@@ -34,8 +34,8 @@ MAIN_TOWNS = ["Eldoret", "Garissa", "Isiolo", "Kisumu", "Lodwar", "Mandera", "Ma
 problems = []
 
 
-def fetch(url, timeout=60, tries=3):
-    """Download with up to three tries, waiting longer after each failure."""
+def fetch(url, timeout=30, tries=2):
+    """Download with two tries and a 30 second limit each, so a blocked site fails in about a minute."""
     for attempt in range(1, tries + 1):
         try:
             req = urllib.request.Request(url, headers=HEADERS)
@@ -44,7 +44,7 @@ def fetch(url, timeout=60, tries=3):
         except Exception:
             if attempt == tries:
                 raise
-            time.sleep(10 * attempt)
+            time.sleep(5)
 
 
 def fred_download(name):
@@ -77,15 +77,20 @@ def read_fred_local(name):
 
 
 # 1. FRED world prices
+fred_blocked = False
 for name in FRED_SERIES:
     old = read_fred_local(name)
     try:
+        if fred_blocked:
+            raise RuntimeError("skipped, FRED did not answer for the first series")
         new = fred_download(name)
         if old is not None and new["date"].max() < old["date"].max():
             raise ValueError("download is older than the copy in the repo")
         new.to_csv(FRED_DIR / f"{name}.csv", index=False)
         print(f"FRED {name}: downloaded, last day {new['date'].max():%d %b %Y}")
     except Exception as e:
+        if not fred_blocked and "skipped" not in str(e):
+            fred_blocked = True  # if FRED fails once, do not wait on the other three series
         problems.append(f"FRED {name} not downloaded ({e}); kept the existing copy")
         if old is not None:
             old.to_csv(FRED_DIR / f"{name}.csv", index=False)

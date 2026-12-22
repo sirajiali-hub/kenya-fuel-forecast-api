@@ -128,7 +128,7 @@ async def log_every_request(request: Request, call_next):
 def home():
     """Short description and where to go next."""
     return {"message": "Kenya fuel price forecast API. See /docs for every endpoint.",
-            "endpoints": ["/health", "/forecast", "/forecast/{fuel}", "/model-info", "/history", "/usage"]}
+            "endpoints": ["/health", "/forecast", "/forecast/{fuel}", "/model-info", "/history", "/usage", "/scorecard"]}
 
 
 @app.get("/health")
@@ -194,3 +194,16 @@ def usage():
     if stats is None:
         raise HTTPException(503, "Usage needs the database (DATABASE_URL is not set)")
     return stats
+
+
+@app.get("/scorecard")
+def scorecard():
+    """Every published forecast that EPRA has since announced, graded, plus each fuel's health."""
+    data = Path(__file__).resolve().parents[1] / "data"
+    card_file, health_file = data / "scorecard.csv", data / "model_health.json"
+    health = json.loads(health_file.read_text()) if health_file.exists() else None
+    card = pd.read_csv(card_file) if card_file.exists() and card_file.stat().st_size > 1 else pd.DataFrame()
+    if card.empty:
+        return {"scored": 0, "note": "EPRA has not yet announced any cycle this service forecast", "forecasts": [], "health": health}
+    return {"scored": len(card), "forecasts": json.loads(card.to_json(orient="records")),
+            "health": health}

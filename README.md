@@ -52,3 +52,6 @@ The database address is a secret kept in the DATABASE_URL setting on Render, nev
 
 ## Stage 7: monthly retraining with safety checks
 On the 15th of every month GitHub Actions downloads new data, checks it, scores the model and records the approved run in data/model_registry.json. Bad data or a worse backtest stops the update and nothing is saved. Render then rebuilds the service with the new forecast. /model-info shows the last approved run, including whether each fuel beats the no change guess.
+
+## Stage 8: the model grades itself every month
+Every forecast published for a cycle is kept in data/published_forecasts.csv, starting with the official forecast of 19 December 2026. When EPRA announces a cycle, each forecast is graded against the real Nairobi price and against the no change guess. Each fuel gets a health status over its last six cycles, and an alert opens a GitHub issue. See /scorecard on the live API.

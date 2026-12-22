@@ -97,6 +97,15 @@ def main(download=True):
     }
     registry["runs"].append(run)
     REGISTRY.write_text(json.dumps(registry, indent=1, default=float))
+
+    # Add the next cycle forecast to the ledger that Stage 8 scores against EPRA
+    ledger_file = DATA_DIR / "published_forecasts.csv"
+    ledger = pd.read_csv(ledger_file, dtype={"cycle": str}) if ledger_file.exists() else pd.DataFrame()
+    new_rows = pd.DataFrame([{"made_on": run["approved_at"][:10], "source": "monthly update", "data_fingerprint": new_print,
+                              "cycle": r["cycle"], "fuel": r["fuel"], "last_price": r["last_price"],
+                              "model_change_pct": r["model_change_%"], "hold_threshold_pct": r["hold_threshold_%"],
+                              "forecast": r["forecast"], "low": r["low"], "high": r["high"]} for r in nxt.to_dict("records")])
+    pd.concat([ledger, new_rows]).to_csv(ledger_file, index=False)
     print(f"Approved run for {run['target_cycle']} (data {new_print}):")
     for f in FUELS:
         print(f"  {f}: forecast {run['next_cycle'][f]['forecast']}, sealed miss {scores[f]['sealed']['model_miss_pct']}"

@@ -1,0 +1,17 @@
+{
+ "diesel": {
+  "status": "waiting",
+  "scored": 0,
+  "reason": "needs 3 scored cycles"
+ },
+ "petrol": {
+  "status": "waiting",
+  "scored": 0,
+  "reason": "needs 3 scored cycles"
+ },
+ "kerosene": {
+  "status": "waiting",
+  "scored": 0,
+  "reason": "needs 3 scored cycles"
+ }
+}

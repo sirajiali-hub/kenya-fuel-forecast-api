@@ -7,10 +7,12 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   retrain:
     runs-on: ubuntu-latest
+    timeout-minutes: 20   # stop a stuck run instead of waiting up to six hours
     steps:
       - uses: actions/checkout@v4
 
@@ -35,6 +37,15 @@ jobs:
           if [ -f last_run_problems.txt ] && [ "$(cat last_run_problems.txt)" != "none" ]; then
             while read -r line; do echo "::warning::$line"; done < last_run_problems.txt
           fi
+
+      - name: Score published forecasts against EPRA and check model health
+        run: python scripts/monitor.py
+
+      - name: Open an issue if the model is on alert
+        if: hashFiles('ALERT.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --title "Fuel model alert $(date +%Y-%m)" --body-file ALERT.md
 
       - name: Tests again on the new data
         run: python -m pytest -q
