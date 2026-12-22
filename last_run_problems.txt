@@ -1,4 +1,4 @@
 FRED DCOILBRENTEU not downloaded (The read operation timed out); kept the existing copy
-FRED DDFUELUSGULF not downloaded (The read operation timed out); kept the existing copy
-FRED DGASUSGULF not downloaded (The read operation timed out); kept the existing copy
-FRED DJFUELUSGULF not downloaded (The read operation timed out); kept the existing copy
+FRED DDFUELUSGULF not downloaded (skipped, FRED did not answer for the first series); kept the existing copy
+FRED DGASUSGULF not downloaded (skipped, FRED did not answer for the first series); kept the existing copy
+FRED DJFUELUSGULF not downloaded (skipped, FRED did not answer for the first series); kept the existing copy
