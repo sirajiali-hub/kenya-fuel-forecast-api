@@ -1,12 +1,3 @@
----
-title: Kenya Fuel Forecast API
-colorFrom: green
-colorTo: blue
-sdk: docker
-app_port: 8080
-pinned: false
----
-
 # Kenya Fuel Price Forecast API
 
 The Kenya fuel price forecast, rebuilt as a production machine learning service step by step.
@@ -41,3 +32,13 @@ docker build -t kenya-fuel-forecast-api .
 docker run -d --name fuel-api -p 8080:8080 kenya-fuel-forecast-api
 ```
 Open http://127.0.0.1:8080/docs. Stop it with `docker stop fuel-api`.
+
+## Stage 5: live in the cloud (Render, free tier)
+The API runs from the same Dockerfile on Render: https://kenya-fuel-forecast-api.onrender.com
+
+Try it:
+* Next EPRA cycle for kerosene in Nairobi: https://kenya-fuel-forecast-api.onrender.com/forecast/kerosene?months_ahead=1
+* All fuels, next three cycles: https://kenya-fuel-forecast-api.onrender.com/forecast
+* Interactive docs: https://kenya-fuel-forecast-api.onrender.com/docs
+
+The forecast is worked out once while the image is built, so the service starts in seconds. On the free tier it sleeps after 15 idle minutes, so the first visit can take about a minute.
